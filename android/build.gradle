@@ -1,8 +1,7 @@
 buildscript {
 
-    // ext.deps
+    // ext.deps、ext.deps_*
     apply from: rootProject.file("file/gradle/config.gradle")
-    apply from: rootProject.file("file/gradle/config_libs.gradle")
     apply from: rootProject.file("file/gradle/config_files.gradle")
 
     repositories { // 该 repositories 用于 buildscript dependencies 插件、脚本依赖加载
@@ -29,14 +28,31 @@ buildscript {
 
     dependencies {
         // https://mvnrepository.com/artifact/com.android.tools.build/gradle
-        classpath 'com.android.tools.build:gradle:9.1.0'
+        classpath 'com.android.tools.build:gradle:9.4.0'
+        // AGP 内置 Kotlin 下替代 kotlin-kapt（提供 com.android.legacy-kapt 插件）
+        classpath 'com.android.tools.build:gradle-kotlin:9.4.0'
         // kotlin https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-gradle-plugin
         classpath rootProject.ext.deps.build.kotlin_gradle_plugin
+        // TheRouter AutoRegister https://mvnrepository.com/artifact/cn.therouter/plugin
+        classpath rootProject.ext.deps_lib.router.therouter_plugin
     }
 }
 
 allprojects {
     repositories { // 该 repositories 用于 app、module dependencies 第三方库 implementation 等依赖加载
+
+        // io.github.afkt 仅从阿里云 Central 仓库解析，不参与其它仓库查找
+        exclusiveContent {
+            forRepository {
+                maven {
+                    url = uri("https://maven.aliyun.com/repository/central")
+                }
+            }
+            filter {
+                includeGroup("io.github.afkt")
+            }
+        }
+
         google()
         mavenCentral()
 

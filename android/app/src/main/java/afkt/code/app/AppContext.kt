@@ -58,7 +58,7 @@ class AppContext : BaseApplication() {
     private fun initCrash() {
         // 捕获异常处理 => 在 BaseApplication 中调用
         CrashUtils.getInstance().initialize(applicationContext, object : CrashCatchListener {
-            override fun handleException(ex: Throwable) {}
+            override fun onThrowableCaptured(ex: Throwable) {}
 
             override fun uncaughtException(
                 context: Context,
@@ -70,7 +70,7 @@ class AppContext : BaseApplication() {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 context.startActivity(intent)
                 // 关闭进程
-                Process.killProcess(Process.myPid())
+                android.os.Process.killProcess(Process.myPid())
                 exitProcess(1)
             }
         })
