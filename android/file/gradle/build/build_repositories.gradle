@@ -1,0 +1,74 @@
+// 加载 DevUtils 系列库独占仓库规则
+apply from: rootProject.file(rootProject.ext.files.afkt_repository_gradle)
+// 取得独占仓库配置闭包
+def configureAfktRepository = rootProject.ext.configureAfktRepository
+
+// 加载 Google Maven 仓库配置
+apply from: rootProject.file(rootProject.ext.files.google_repository_gradle)
+// 取得官方 Google Maven 和阿里云 Google 镜像的注册入口
+def googleMavenRepositories = rootProject.ext.googleMavenRepositories
+
+// 加载 Maven Central 仓库配置
+apply from: rootProject.file(rootProject.ext.files.maven_central_repository_gradle)
+// 取得官方 Maven Central 和阿里云 Central 镜像的注册入口
+def mavenCentralRepositories = rootProject.ext.mavenCentralRepositories
+
+// 加载 JitPack 独占规则，供下方各项目的仓库配置使用
+apply from: rootProject.file(rootProject.ext.files.jitpack_repository_gradle)
+// 取得 JitPack 仓库配置闭包
+def configureJitPackModules = rootProject.ext.configureJitPackModules
+
+// 加载旧版依赖的仓库规则
+apply from: rootProject.file(rootProject.ext.files.legacy_repository_gradle)
+// 取得旧版依赖的仓库配置闭包
+def configureLegacyModules = rootProject.ext.configureLegacyModules
+
+// 加载补充仓库配置
+apply from: rootProject.file(rootProject.ext.files.fallback_repository_gradle)
+// 取得补充仓库配置闭包
+def configureFallbackRepositories = rootProject.ext.configureFallbackRepositories
+
+// 根据配置决定官方仓库和阿里云镜像的优先级
+def repositoryOrder = preferAliyunRepositories() ? ["aliyunMirror", "official"] : ["official", "aliyunMirror"]
+
+
+// 该 repositories 用于 app、module dependencies 第三方库 implementation 等依赖加载
+allprojects { targetProject
+    ->
+    targetProject.repositories {
+        // io.github.afkt 固定从阿里云 Central 解析
+        configureAfktRepository(targetProject.repositories)
+
+        // 名单中的模块只从 JitPack 解析，名单维护在 jitpack_repository.gradle
+        configureJitPackModules(targetProject.repositories)
+
+        // 旧版 Luban 优先从阿里云 public 解析，jcenter 作为次选
+        configureLegacyModules(targetProject.repositories)
+
+        // 按地区或手动配置选择官方仓库和阿里云镜像的优先级 https://maven.aliyun.com/mvn/view
+        repositoryOrder.each { source
+            ->
+            googleMavenRepositories[source].call(targetProject.repositories)
+            mavenCentralRepositories[source].call(targetProject.repositories)
+        }
+
+        // 按固定顺序注册补充仓库
+        configureFallbackRepositories(targetProject.repositories)
+    }
+}
+
+// 优先读取 local.properties，再读取 Gradle 项目属性，最后根据 JVM 地区决定
+private boolean preferAliyunRepositories() {
+    def localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.isFile()) {
+        def localProperties = new Properties()
+        localPropertiesFile.withInputStream { localProperties.load(it) }
+        def localValue = localProperties.getProperty("preferAliyunRepositories")
+        if (localValue != null) {
+            return localValue.toBoolean()
+        }
+    }
+    return rootProject.providers.gradleProperty("preferAliyunRepositories")
+            .map { it.toBoolean() }
+            .getOrElse(Locale.getDefault().country == "CN")
+}

@@ -5,27 +5,43 @@ ext {
     // ==================
 
     files = [
+            // 项目依赖仓库配置
+            build_repositories_gradle      : "file/gradle/build/build_repositories.gradle",
+            // DevUtils 系列库独占仓库配置
+            afkt_repository_gradle         : "file/gradle/build/repositories/afkt_repository.gradle",
+            // Google Maven 仓库配置
+            google_repository_gradle       : "file/gradle/build/repositories/google_repository.gradle",
+            // Maven Central 仓库配置
+            maven_central_repository_gradle: "file/gradle/build/repositories/maven_central_repository.gradle",
+            // JitPack 独占模块配置
+            jitpack_repository_gradle      : "file/gradle/build/repositories/jitpack_repository.gradle",
+            // 旧版依赖仓库配置
+            legacy_repository_gradle       : "file/gradle/build/repositories/legacy_repository.gradle",
+            // 补充仓库配置
+            fallback_repository_gradle     : "file/gradle/build/repositories/fallback_repository.gradle",
+
             // Android 项目构建配置
-            build_app_gradle             : "file/gradle/build/build_app.gradle",
+            build_app_gradle               : "file/gradle/build/build_app.gradle",
             // Android Kotlin Lib 通用配置
-            lib_app_gradle               : "file/gradle/build/lib_app.gradle",
+            lib_app_gradle                 : "file/gradle/build/lib_app.gradle",
 
             // ==========
             // = Router =
             // ==========
 
             // Router App 构建配置
-            build_router_app_gradle      : "file/gradle/build/router/build_router_app.gradle",
+            build_router_app_gradle        : "file/gradle/build/router/build_router_app.gradle",
             // Router Module 构建配置
-            build_router_module_gradle   : "file/gradle/build/router/build_router_module.gradle",
+            build_router_module_gradle     : "file/gradle/build/router/build_router_module.gradle",
 
             // ===========
             // = Unified =
             // ===========
 
             // 第三方库版本强制统一处理
-            unified_library_config_gradle: "file/gradle/build/unified/unified_library_config.gradle",
+            unified_library_config_gradle  : "file/gradle/build/unified/unified_library_config.gradle",
     ]
+
     deps_maven = [
 
             // ==========
@@ -33,12 +49,12 @@ ext {
             // ==========
 
             // DevUtils 系列库 Maven 依赖
-            deps_dev_utils: "file/deps/deps_dev_utils.gradle",
-            // Android lib 依赖配置
-            deps_android  : "file/deps/deps_android.gradle",
-            // 性能检测相关 lib 依赖配置
-            deps_profiler : "file/deps/deps_profiler.gradle",
-            // DevUtils 示例项目 - 第三方 lib 依赖配置
-            deps_project  : "file/deps/deps_project.gradle",
+            deps_dev_utils : "file/deps/deps_dev_utils.gradle",
+            // Android 基础依赖 ( Kotlin, AndroidX 和界面组件 )
+            deps_android   : "file/deps/deps_android.gradle",
+            // 性能检测与调试依赖示例
+            deps_profiler  : "file/deps/deps_profiler.gradle",
+            // 示例应用的第三方依赖
+            deps_project   : "file/deps/deps_project.gradle",
     ]
 }
